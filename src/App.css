@@ -1,0 +1,190 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #101c3c, #2365a0, #65b7d9);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 15px;
+}
+
+.dashboard {
+  width: 100%;
+  max-width: 650px;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 25px;
+  padding: 35px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+header {
+  margin-bottom: 30px;
+}
+
+.logo {
+  font-size: 26px;
+  font-weight: bold;
+  color: #174b82;
+  letter-spacing: 2px;
+}
+
+header p {
+  color: #777;
+  margin-top: 10px;
+}
+
+.search-section {
+  margin-bottom: 25px;
+}
+
+form {
+  display: flex;
+  gap: 10px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border: 2px solid #dce5ef;
+  border-radius: 10px;
+  font-size: 15px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #2679bd;
+}
+
+button {
+  border: none;
+  background: #1768a8;
+  color: white;
+  padding: 13px 20px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #104d80;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.location-btn {
+  margin-top: 12px;
+  background: #e9f3fc;
+  color: #1768a8;
+}
+
+.location-btn:hover {
+  background: #d7eafa;
+}
+
+.weather-card {
+  background: linear-gradient(145deg, #2478b8, #173c73);
+  color: white;
+  padding: 30px 20px;
+  border-radius: 20px;
+}
+
+.city {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.weather-icon {
+  font-size: 65px;
+  margin-top: 15px;
+}
+
+.temperature {
+  font-size: 65px;
+  font-weight: bold;
+}
+
+.description {
+  font-size: 19px;
+  margin: 5px 0 25px;
+  text-transform: capitalize;
+}
+
+.weather-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  padding-top: 20px;
+}
+
+.detail span {
+  font-size: 25px;
+}
+
+.detail p {
+  font-size: 13px;
+  margin: 8px 0;
+  opacity: 0.85;
+}
+
+.detail strong {
+  font-size: 15px;
+}
+
+.message {
+  padding: 20px;
+  color: #1768a8;
+  font-weight: bold;
+}
+
+.error {
+  background: #ffe6e6;
+  color: #b42318;
+  padding: 15px;
+  border-radius: 10px;
+  margin: 15px 0;
+}
+
+footer {
+  margin-top: 25px;
+  font-size: 12px;
+  color: #888;
+}
+
+@media (max-width: 500px) {
+  .dashboard {
+    padding: 25px 18px;
+  }
+
+  form {
+    flex-direction: column;
+  }
+
+  .temperature {
+    font-size: 55px;
+  }
+
+  .weather-details {
+    gap: 5px;
+  }
+
+  .detail strong {
+    font-size: 12px;
+  }
+}
