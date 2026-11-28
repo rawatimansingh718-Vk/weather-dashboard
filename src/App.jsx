@@ -29,14 +29,18 @@ const weatherDescriptions = {
 function App() {
   const [city, setCity] = useState('Seoul');
   const [search, setSearch] = useState('Seoul');
-  const [weather, setWeather] = useState({ latitude: 37.5665, longitude: 126.9780 });
+  const [latitude, setLatitude] = useState('37.5665');
+  const [longitude, setLongitude] = useState('126.9780');
+
+  const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [location, setLocation] = useState({ latitude: 37.5665, longitude: 126.9780 });
+  const [location, setLocation] = useState({
+    latitude: 37.5665,
+    longitude: 126.9780
+  });
 
   useEffect(() => {
-    if (!location) return;
-
     const controller = new AbortController();
 
     async function fetchWeather() {
@@ -46,7 +50,9 @@ function App() {
       try {
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&timezone=auto`;
 
-        const response = await fetch(url, { signal: controller.signal });
+        const response = await fetch(url, {
+          signal: controller.signal
+        });
 
         if (!response.ok) {
           throw new Error('Unable to fetch weather data.');
@@ -60,12 +66,13 @@ function App() {
           setWeather(null);
         }
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
     fetchWeather();
-
     return () => controller.abort();
   }, [location]);
 
@@ -79,14 +86,13 @@ function App() {
 
     setLoading(true);
     setError('');
-    setWeather(null);
 
     try {
       const response = await fetch(
         `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(search)}&count=1&language=en&format=json`
       );
 
-      if (!response.ok) throw new Error();
+      if (!response.ok) throw new Error('City search failed.');
 
       const data = await response.json();
 
@@ -95,16 +101,47 @@ function App() {
       }
 
       const place = data.results[0];
+
       setCity(`${place.name}${place.country ? ', ' + place.country : ''}`);
+      setLatitude(String(place.latitude));
+      setLongitude(String(place.longitude));
+
       setLocation({
         latitude: place.latitude,
         longitude: place.longitude
       });
     } catch (err) {
       setError(err.message || 'Could not find this city.');
-    } finally {
       setLoading(false);
     }
+  }
+
+  function searchCoordinates(e) {
+    e.preventDefault();
+
+    const lat = Number(latitude);
+    const lon = Number(longitude);
+
+    if (
+      latitude.trim() === '' ||
+      longitude.trim() === '' ||
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lon) ||
+      lat < -90 ||
+      lat > 90 ||
+      lon < -180 ||
+      lon > 180
+    ) {
+      setError('Enter valid coordinates. Latitude: -90 to 90, Longitude: -180 to 180.');
+      return;
+    }
+
+    setError('');
+    setCity('Selected Coordinates');
+    setLocation({
+      latitude: lat,
+      longitude: lon
+    });
   }
 
   function detectLocation() {
@@ -118,10 +155,16 @@ function App() {
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+
         setCity('Your Current Location');
+        setLatitude(String(lat));
+        setLongitude(String(lon));
+
         setLocation({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude
+          latitude: lat,
+          longitude: lon
         });
       },
       () => {
@@ -147,8 +190,32 @@ function App() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Enter city name..."
             />
-            <button type="submit" disabled={loading}>Search</button>
+            <button type="submit" disabled={loading}>Search City</button>
           </form>
+
+          <form onSubmit={searchCoordinates}>
+            <h3>Search by Coordinates</h3>
+            <input
+              type="number"
+              step="any"
+              value={latitude}
+              onChange={(e) => setLatitude(e.target.value)}
+              placeholder="Latitude (-90 to 90)"
+              aria-label="Latitude"
+            />
+            <input
+              type="number"
+              step="any"
+              value={longitude}
+              onChange={(e) => setLongitude(e.target.value)}
+              placeholder="Longitude (-180 to 180)"
+              aria-label="Longitude"
+            />
+            <button type="submit" disabled={loading}>
+              Get Weather by Coordinates
+            </button>
+          </form>
+
           <button className="location-btn" onClick={detectLocation}>
             📍 Use My Location
           </button>
@@ -169,6 +236,11 @@ function App() {
             <div className="description">
               {weatherDescriptions[weather.weather_code] || 'Weather information'}
             </div>
+
+            <p>
+              Latitude: {location.latitude.toFixed(4)} |
+              Longitude: {location.longitude.toFixed(4)}
+            </p>
 
             <div className="weather-details">
               <div className="detail">
